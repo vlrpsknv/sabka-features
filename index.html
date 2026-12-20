@@ -61,8 +61,16 @@ a { color: inherit; }
 .skip { position: absolute; left: 8px; top: -64px; z-index: 30; }
 .skip:focus { top: 8px; }
 
-/* зелёное свечение сверху — то же, что на слайдах презентации */
-body::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 880px; pointer-events: none; background: radial-gradient(1100px 620px at 88% -8%, rgba(53, 213, 134, .12), transparent 62%); }
+/* свечение первого экрана — по рецепту картинок писем: три пятна разной глубины (широкое тёмное, цветное, светлое ядро)
+   поднимаются из-под плиток с числами, сверху зерно. Слой сам закрашен тоном страницы, чтобы зерно смешивалось с ним, и гаснет книзу маской */
+body::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 960px; pointer-events: none; background-color: var(--bg);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.17 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    radial-gradient(26% 20% at 70% 41%, rgb(166 245 207 / .09), transparent),
+    radial-gradient(46% 34% at 68% 42%, rgb(53 213 134 / .15), transparent),
+    radial-gradient(84% 54% at 64% 43%, rgb(12 90 58 / .46), transparent);
+  background-blend-mode: overlay, normal, normal, normal;
+  -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 body > * { position: relative; }
 
 .wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--edge)); margin-inline: auto; padding-inline: max(var(--edge), env(safe-area-inset-left)) max(var(--edge), env(safe-area-inset-right)); }
@@ -125,7 +133,7 @@ main { padding-block: 32px 0; }
 /* ---------- первый экран ---------- */
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
-.stats li { display: grid; gap: 2px; align-content: start; padding: var(--pad); border-radius: var(--r-card); background: var(--card); }
+.stats li { display: grid; gap: 2px; align-content: start; padding: var(--pad); border-radius: var(--r-card); background: rgb(24 25 28 / .78); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); }
 .stats .num { font-size: clamp(40px, 6.2vw + 16px, 80px); line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 @media (min-width: 900px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
@@ -184,6 +192,16 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
 .shot .pic.duo img { border-radius: 6px; min-height: 0; }
 .shot .txt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; justify-items: start; padding: 12px calc(var(--r-card) - var(--inset)) calc(var(--r-card) - var(--inset)); }
 .shot .txt .chips, .shot .txt .btn { margin-top: 6px; }
+/* карта разделов: шесть иллюстраций. Подписи внутри картинок читаются от ~320 px ширины карточки, поэтому на телефоне
+   карточки листаются вбок, с 760 px встают по две, с 1100 — по три. Запас под кольцо фокуса — внутри ленты */
+.mapgrid { display: flex; gap: var(--gap); margin-inline: calc(-1 * var(--edge)); padding: 4px var(--edge); overflow-x: auto; /* шесть карточек в один ряд */ scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; }
+.mapgrid::-webkit-scrollbar { display: none; }
+.mapgrid > * { flex: 0 0 min(calc(100% - 24px), 360px); scroll-snap-align: start; }   /* справа видно край следующей карточки */
+@media (min-width: 760px) { .mapgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; margin-inline: 0; padding: 0; overflow: visible; } }   /* ряды одной высоты, даже если подпись где-то перенеслась */
+@media (min-width: 1100px) { .mapgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.shot.ill .pic { background: #0b0c0e; }
+.shot.ill .pic img { object-position: center; }
+.shot.ill .txt p { color: var(--fg2); text-wrap: pretty; }
 /* лента мелочей: на телефоне листается вбок, запас под кольцо фокуса — внутри ленты */
 .strip { display: flex; gap: var(--gap); margin-inline: calc(-1 * var(--edge)); padding: 4px var(--edge); overflow-x: auto; /* восемь карточек в один ряд */ scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; }
 .strip::-webkit-scrollbar { display: none; }
@@ -239,6 +257,9 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
 /* ---------- тарифы ---------- */
 .plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; padding: var(--pad); border-radius: var(--r-card); background: var(--card); }
 .plan.main { box-shadow: inset 0 0 0 2px var(--accent); }
+/* жетон тарифа — плитка в тоне тарифа, как на странице тарифов Сабки и в письмах; тон тарифа живёт только в жетоне */
+.token { position: relative; display: grid; align-content: end; width: 72px; height: 72px; margin: 2px 0 4px 2px; padding: 10px; border-radius: 22px; background: var(--tok); color: #0f1011; font-size: 18px; line-height: 20px; letter-spacing: -.03em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5), 0 10px 24px rgb(0 0 0 / .4); transform: rotate(-6deg); }
+.token svg { position: absolute; left: 10px; top: 10px; width: 12px; height: 13px; }
 .plan .num small { display: block; margin-top: 2px; font-size: 14px; line-height: 20px; letter-spacing: 0; font-weight: 400; color: var(--fg2); }
 .plan ul { display: grid; gap: 2px; }
 .plan li.dim { color: var(--fg2); }
@@ -344,25 +365,7 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
 
   <section class="block" id="map" data-nav="">
     <header class="bhead"><h2>Шесть вещей, которые умеет Сабка</h2></header>
-    <div class="grid g2 g2x3"><a href="#chat" class="shot">
-        <div class="pic"><img src="assets/shots/chat-models.jpg" alt="" width="1920" height="1200" loading="lazy" decoding="async"></div>
-        <div class="txt"><h3>Чат с любой нейросетью</h3><p class="small">Выбор модели, мультичат, поиск, фактчек</p></div>
-      </a><a href="#docs" class="shot">
-        <div class="pic"><img src="assets/shots/doc-table.jpg" alt="" width="1920" height="1200" loading="lazy" decoding="async"></div>
-        <div class="txt"><h3>Файлы и документы</h3><p class="small">Свои файлы на вход, таблицы и документы на выход</p></div>
-      </a><a href="#images" class="shot">
-        <div class="pic"><img src="assets/shots/edit-result.jpg" alt="" width="1920" height="1200" loading="lazy" decoding="async"></div>
-        <div class="txt"><h3>Картинки и редактор</h3><p class="small">15 моделей и правка по клику на объект</p></div>
-      </a><a href="#video" class="shot">
-        <div class="pic"><img src="assets/shots/vid-result.jpg" alt="" width="1920" height="1200" loading="lazy" decoding="async"></div>
-        <div class="txt"><h3>Видео</h3><p class="small">17 моделей, ролик из текста или из картинки</p></div>
-      </a><a href="#agent" class="shot">
-        <div class="pic"><img src="assets/shots/agent-result.jpg" alt="" width="1920" height="1200" loading="lazy" decoding="async"></div>
-        <div class="txt"><h3>Агент</h3><p class="small">Сам собирает сайт или таблицу по задаче</p><ul class="chips"><li class="new">Новинка декабря</li></ul></div>
-      </a><a href="#memory" class="shot">
-        <div class="pic"><img src="assets/shots/library.jpg" alt="" width="1920" height="1200" loading="lazy" decoding="async"></div>
-        <div class="txt"><h3>Память, проекты, библиотека</h3><p class="small">Сабка помнит тебя и хранит всё сделанное</p></div>
-      </a></div>
+    <div class="mapgrid"><a class="shot ill" href="#chat" style="--ar:1200 / 818"><div class="pic"><img src="assets/shots/ill-chat.jpg" alt="Чат: один вопрос уходит трём нейросетям, ответы стоят рядом." width="1200" height="818" loading="lazy" decoding="async"></div><div class="txt"><p>Выбор модели, мультичат, поиск, фактчек</p></div></a><a class="shot ill" href="#docs" style="--ar:1200 / 818"><div class="pic"><img src="assets/shots/ill-docs.jpg" alt="Файлы и документы: свой файл на вход, таблица xlsx на выход." width="1200" height="818" loading="lazy" decoding="async"></div><div class="txt"><p>Твои файлы на вход, xlsx и docx на выход</p></div></a><a class="shot ill" href="#images" style="--ar:1200 / 818"><div class="pic"><img src="assets/shots/ill-images.jpg" alt="Картинки и редактор: объект на картинке выделен, рядом кнопки «Убрать» и «Цвет»." width="1200" height="818" loading="lazy" decoding="async"></div><div class="txt"><p>15 моделей и правка по клику на объект</p></div></a><a class="shot ill" href="#video" style="--ar:1200 / 818"><div class="pic"><img src="assets/shots/ill-video.jpg" alt="Видео: первый и последний кадр, модель, длительность и качество." width="1200" height="818" loading="lazy" decoding="async"></div><div class="txt"><p>17 моделей: ролик из текста или картинки</p></div></a><a class="shot ill" href="#agent" style="--ar:1200 / 818"><div class="pic"><img src="assets/shots/ill-agent.jpg" alt="Агент, новинка декабря: смета до старта и готовый файл index.html." width="1200" height="818" loading="lazy" decoding="async"></div><div class="txt"><p>Сам собирает сайт или таблицу по задаче</p></div></a><a class="shot ill" href="#memory" style="--ar:1200 / 818"><div class="pic"><img src="assets/shots/ill-memory.jpg" alt="Память и библиотека: Сабка помнит сказанное в новом чате и хранит всё сделанное." width="1200" height="818" loading="lazy" decoding="async"></div><div class="txt"><p>Сабка помнит тебя и хранит всё сделанное</p></div></a></div>
   </section>
 
   <div class="group" id="chat" data-nav="chat">
@@ -632,7 +635,15 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
   <div class="group" id="pricing" data-nav="pricing">
   <section class="block" id="plans">
     <header class="bhead"><h2>Сколько стоит — в четырёх карточках</h2></header>
-    <div class="grid g4"><article class="plan"><h3>Air</h3><p class="num">333 ₽ <small>в месяц</small></p><ul><li>1,5 млн чанков</li><li class="dim">≈ 8⁠–⁠250 ответов</li><li class="dim">≈ 50 картинок</li><li class="dim">видео нет</li></ul><p class="small">Тексты, картинки, поиск в сети.</p></article><article class="plan main"><h3>Plus</h3><p class="num">1 099 ₽ <small>в месяц</small></p><ul><li>4 млн чанков</li><li class="dim">≈ 23⁠–⁠680 ответов</li><li class="dim">≈ 130 картинок</li><li class="dim">≈ 15 видео</li></ul><p class="small">Видео (14 моделей, до 8 секунд), проекты, память.</p></article><article class="plan"><h3>Pro</h3><p class="num">1 899 ₽ <small>в месяц</small></p><ul><li>8 млн чанков</li><li class="dim">≈ 47⁠–⁠1 300 ответов</li><li class="dim">≈ 260 картинок</li><li class="dim">≈ 30 видео</li></ul><p class="small">Все модели, картинки 4K, длинные ролики и 1080p.</p></article><article class="plan"><h3>Ultra</h3><p class="num">от 4 490 ₽ <small>в месяц</small></p><ul><li>от 20 млн чанков</li><li class="dim">≈ 110⁠–⁠3 400 ответов</li><li class="dim">≈ 660 картинок</li><li class="dim">≈ 76 видео</li></ul><p class="small">Всё из Pro. Объём на выбор: 20, 30, 40 или 100 млн; оценки — для 20 млн.</p></article></div>
+    <div class="grid g4"><article class="plan"><h3 class="token" style="--tok:linear-gradient(160deg, #eaf3ff 0%, #8fbdf9 100%)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 17">
+  <path fill="currentColor" fill-rule="evenodd" d="M7.53 0c.704 0 1.346.382 2.63 1.145l2.238 1.331c1.284.764 1.926 1.145 2.279 1.774.352.628.352 1.392.352 2.919V9.83c0 1.527 0 2.29-.352 2.919-.353.629-.995 1.01-2.279 1.774l-2.238 1.33C8.876 16.618 8.234 17 7.53 17c-.706 0-1.348-.382-2.632-1.146l-2.238-1.33C1.376 13.761.734 13.38.382 12.75c-.353-.63-.353-1.392-.353-2.92V7.17c0-1.527 0-2.29.353-2.92.352-.628.994-1.01 2.278-1.773l2.238-1.33C6.182.381 6.824 0 7.53 0Zm-.55 3.956c0-.748-.78-1.221-1.415-.86l-2.2 1.254c-.517.295-.775.442-.965.65a1.818 1.818 0 0 0-.387.678c-.086.271-.086.575-.086 1.183 0 1.788 0 2.682.248 3.484A5.46 5.46 0 0 0 3.3 12.351c.55.622 1.316 1.077 2.847 1.988.513.305.77.457 1.039.517.228.051.463.054.693.01.27-.052.526-.195 1.037-.48l2.332-1.3c.628-.35.636-1.274.016-1.637l-1.47-.857c-.14-.082-.21-.123-.274-.163-1.53-.953-2.486-2.641-2.538-4.482-.002-.078-.002-.161-.002-.327V3.956Z" clip-rule="evenodd"/>
+</svg>Air</h3><p class="num">333 ₽ <small>в месяц</small></p><ul><li>1,5 млн чанков</li><li class="dim">≈ 8⁠–⁠250 ответов</li><li class="dim">≈ 50 картинок</li><li class="dim">видео нет</li></ul><p class="small">Тексты, картинки, поиск в сети.</p></article><article class="plan main"><h3 class="token" style="--tok:linear-gradient(160deg, #ffffff 0%, #c9cace 100%)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 17">
+  <path fill="currentColor" fill-rule="evenodd" d="M7.53 0c.704 0 1.346.382 2.63 1.145l2.238 1.331c1.284.764 1.926 1.145 2.279 1.774.352.628.352 1.392.352 2.919V9.83c0 1.527 0 2.29-.352 2.919-.353.629-.995 1.01-2.279 1.774l-2.238 1.33C8.876 16.618 8.234 17 7.53 17c-.706 0-1.348-.382-2.632-1.146l-2.238-1.33C1.376 13.761.734 13.38.382 12.75c-.353-.63-.353-1.392-.353-2.92V7.17c0-1.527 0-2.29.353-2.92.352-.628.994-1.01 2.278-1.773l2.238-1.33C6.182.381 6.824 0 7.53 0Zm-.55 3.956c0-.748-.78-1.221-1.415-.86l-2.2 1.254c-.517.295-.775.442-.965.65a1.818 1.818 0 0 0-.387.678c-.086.271-.086.575-.086 1.183 0 1.788 0 2.682.248 3.484A5.46 5.46 0 0 0 3.3 12.351c.55.622 1.316 1.077 2.847 1.988.513.305.77.457 1.039.517.228.051.463.054.693.01.27-.052.526-.195 1.037-.48l2.332-1.3c.628-.35.636-1.274.016-1.637l-1.47-.857c-.14-.082-.21-.123-.274-.163-1.53-.953-2.486-2.641-2.538-4.482-.002-.078-.002-.161-.002-.327V3.956Z" clip-rule="evenodd"/>
+</svg>Plus</h3><p class="num">1 099 ₽ <small>в месяц</small></p><ul><li>4 млн чанков</li><li class="dim">≈ 23⁠–⁠680 ответов</li><li class="dim">≈ 130 картинок</li><li class="dim">≈ 15 видео</li></ul><p class="small">Видео (14 моделей, до 8 секунд), проекты, память.</p></article><article class="plan"><h3 class="token" style="--tok:linear-gradient(160deg, #a8f5cf 0%, #27c877 100%)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 17">
+  <path fill="currentColor" fill-rule="evenodd" d="M7.53 0c.704 0 1.346.382 2.63 1.145l2.238 1.331c1.284.764 1.926 1.145 2.279 1.774.352.628.352 1.392.352 2.919V9.83c0 1.527 0 2.29-.352 2.919-.353.629-.995 1.01-2.279 1.774l-2.238 1.33C8.876 16.618 8.234 17 7.53 17c-.706 0-1.348-.382-2.632-1.146l-2.238-1.33C1.376 13.761.734 13.38.382 12.75c-.353-.63-.353-1.392-.353-2.92V7.17c0-1.527 0-2.29.353-2.92.352-.628.994-1.01 2.278-1.773l2.238-1.33C6.182.381 6.824 0 7.53 0Zm-.55 3.956c0-.748-.78-1.221-1.415-.86l-2.2 1.254c-.517.295-.775.442-.965.65a1.818 1.818 0 0 0-.387.678c-.086.271-.086.575-.086 1.183 0 1.788 0 2.682.248 3.484A5.46 5.46 0 0 0 3.3 12.351c.55.622 1.316 1.077 2.847 1.988.513.305.77.457 1.039.517.228.051.463.054.693.01.27-.052.526-.195 1.037-.48l2.332-1.3c.628-.35.636-1.274.016-1.637l-1.47-.857c-.14-.082-.21-.123-.274-.163-1.53-.953-2.486-2.641-2.538-4.482-.002-.078-.002-.161-.002-.327V3.956Z" clip-rule="evenodd"/>
+</svg>Pro</h3><p class="num">1 899 ₽ <small>в месяц</small></p><ul><li>8 млн чанков</li><li class="dim">≈ 47⁠–⁠1 300 ответов</li><li class="dim">≈ 260 картинок</li><li class="dim">≈ 30 видео</li></ul><p class="small">Все модели, картинки 4K, длинные ролики и 1080p.</p></article><article class="plan"><h3 class="token" style="--tok:linear-gradient(140deg, #c9f3ff 0%, #e7c7ff 52%, #ffd9ea 100%)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 17">
+  <path fill="currentColor" fill-rule="evenodd" d="M7.53 0c.704 0 1.346.382 2.63 1.145l2.238 1.331c1.284.764 1.926 1.145 2.279 1.774.352.628.352 1.392.352 2.919V9.83c0 1.527 0 2.29-.352 2.919-.353.629-.995 1.01-2.279 1.774l-2.238 1.33C8.876 16.618 8.234 17 7.53 17c-.706 0-1.348-.382-2.632-1.146l-2.238-1.33C1.376 13.761.734 13.38.382 12.75c-.353-.63-.353-1.392-.353-2.92V7.17c0-1.527 0-2.29.353-2.92.352-.628.994-1.01 2.278-1.773l2.238-1.33C6.182.381 6.824 0 7.53 0Zm-.55 3.956c0-.748-.78-1.221-1.415-.86l-2.2 1.254c-.517.295-.775.442-.965.65a1.818 1.818 0 0 0-.387.678c-.086.271-.086.575-.086 1.183 0 1.788 0 2.682.248 3.484A5.46 5.46 0 0 0 3.3 12.351c.55.622 1.316 1.077 2.847 1.988.513.305.77.457 1.039.517.228.051.463.054.693.01.27-.052.526-.195 1.037-.48l2.332-1.3c.628-.35.636-1.274.016-1.637l-1.47-.857c-.14-.082-.21-.123-.274-.163-1.53-.953-2.486-2.641-2.538-4.482-.002-.078-.002-.161-.002-.327V3.956Z" clip-rule="evenodd"/>
+</svg>Ultra</h3><p class="num">от 4 490 ₽ <small>в месяц</small></p><ul><li>от 20 млн чанков</li><li class="dim">≈ 110⁠–⁠3 400 ответов</li><li class="dim">≈ 660 картинок</li><li class="dim">≈ 76 видео</li></ul><p class="small">Всё из Pro. Объём на выбор: 20, 30, 40 или 100 млн; оценки — для 20 млн.</p></article></div>
     <p class="small fine">Цены и оценки «≈» — со страницы тарифов sabka.pro на 20 декабря 2026. Новым пользователям сайт в первые сутки показывает Plus за 899 ₽. Актуальные цены — <a href="https://sabka.pro/pricing" target="_blank" rel="noopener">sabka.pro/pricing</a>.</p>
   </section>
   
@@ -753,6 +764,13 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
     const lazy = new IntersectionObserver((entries, o) => { entries.forEach((e) => { if (!e.isIntersecting) return; const f = e.target.querySelector("iframe[data-src]"); o.unobserve(e.target); if (!f) return; f.src = f.dataset.src; f.hidden = false; }); }, { rootMargin: "400px 0px" });
     $("iframe[data-src]").forEach((f) => lazy.observe(f.parentElement));
   }
+
+  /* ---------- лента, которая листается вбок ---------- */
+  // Карточку, получившую фокус с клавиатуры, показываем целиком: частично видимую браузер сам не докручивает.
+  $(".mapgrid").forEach((row) => row.addEventListener("focusin", (e) => {
+    const card = e.target.closest(".mapgrid > *");
+    if (card && row.scrollWidth > row.clientWidth && card.matches(":focus-visible")) card.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }));
 
   /* ---------- «Скопировать» ---------- */
   $("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
