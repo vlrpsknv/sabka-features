@@ -70,12 +70,13 @@ body > * { position: relative; }
 /* ---------- текст: 5 размеров, 2 начертания (400 и 600) ---------- */
 h1 { font-size: clamp(40px, 6.2vw + 16px, 80px); line-height: 1.02; letter-spacing: -.045em; font-weight: 600; text-wrap: balance; }
 h2, .num { font-size: clamp(26px, 2.4vw + 17px, 48px); line-height: 1.1; letter-spacing: -.035em; font-weight: 600; text-wrap: balance; }
-h3, .lead, .brand { font-size: 18px; line-height: 26px; }
+h3, .lead, .brand, .ladder b { font-size: 18px; line-height: 26px; }
 h3 { letter-spacing: -.015em; font-weight: 600; text-wrap: balance; }
 .lead { color: var(--fg2); text-wrap: pretty; max-width: 46ch; }
 .small { font-size: 14px; line-height: 20px; color: var(--fg2); text-wrap: pretty; max-width: 72ch; }
 .b { font-weight: 600; text-wrap: balance; }
-@media (min-width: 900px) { h3, .lead, .brand { font-size: 20px; line-height: 28px; } }
+@media (min-width: 900px) { h3, .lead, .brand, .ladder b { font-size: 20px; line-height: 28px; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; /* подпись только для экранного диктора */ clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- контролы: одна ступень — высота 44, поле 16, радиус 12 ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-ctl); background: var(--raise); color: var(--fg); font: inherit; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--t) var(--ease), transform var(--t) var(--ease); }
@@ -266,6 +267,75 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
 .prompt .btn { justify-self: start; min-width: 156px; }
 @media (min-width: 900px) { .prompt { grid-template-columns: 120px minmax(0, 1fr) auto; column-gap: 16px; align-items: center; padding: var(--inset) var(--inset) var(--inset) var(--pad); } }
 
+/* ---------- сетки «мелочей»: крупный кадр, карточки с вырезками, строки без снимка ---------- */
+.g23 { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .g23 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .g23 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hero-shot { margin-bottom: var(--gap); }
+.hero-shot .pic img { object-position: var(--focus, center) center; }
+@media (max-width: 639px) { .hero-shot .pic { aspect-ratio: var(--ar-m, var(--ar)); } }   /* на телефоне кадр крупнее: видна его главная часть */
+.fgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+.fgrid > * { grid-column: span 12; }
+@media (min-width: 640px) { .fgrid > * { grid-column: span 6; } .fgrid > .last-odd { grid-column: span 12; } }
+@media (min-width: 900px) { .fgrid > *, .fgrid > .last-odd { grid-column: span var(--span, 4); } }
+.rowts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); margin-top: var(--gap); }
+.rowt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 16px; justify-items: start; padding: var(--pad); border-radius: var(--r-card); background: var(--card); }
+.rowt p { color: var(--fg2); text-wrap: pretty; max-width: 72ch; }
+@media (min-width: 900px) { .rowt { grid-template-columns: 264px minmax(0, 1fr) auto; align-items: baseline; } }
+.panel p { color: var(--fg2); text-wrap: pretty; }
+
+/* ---------- докупка ---------- */
+.ladder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.ladder li { display: grid; gap: 2px; align-content: start; padding: var(--pad); border-radius: var(--r-card); background: var(--card); }
+.ladder b { font-weight: 600; letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+@media (min-width: 640px) { .ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .ladder { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.wide-only { display: none; }
+@media (min-width: 900px) { .wide-only { display: grid; margin-top: var(--gap); } }   /* широкий снимок блока на телефоне нечитаем — там хватает плиток выше */
+
+/* ---------- расценки ---------- */
+.rates-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); align-items: end; margin-bottom: var(--gap); }
+@media (min-width: 900px) { .rates-bar { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); } }
+html:not(.js) .rates-bar { display: none; }   /* без скрипта остаётся таблица модели по умолчанию */
+html.js [data-static] { display: none; }
+.rcap { padding: 8px 10px 4px; color: var(--fg2); }
+/* переключатель: дорожка приподнята над страницей, выбранный сегмент — над дорожкой; 4 + 36 + 4 = 44 */
+.seg { display: inline-flex; gap: 4px; justify-self: start; padding: 4px; border-radius: 16px; background: var(--card); }
+.seg button { height: 36px; padding: 0 16px; border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--fg2); font: inherit; font-weight: 600; cursor: pointer; transition: background-color var(--t) var(--ease), color var(--t) var(--ease); }
+.seg button[aria-pressed="true"] { background: var(--raise); color: var(--fg); }
+.seg button { position: relative; }
+.seg button::after { content: ""; position: absolute; inset: -4px 0; }   /* зона нажатия — на всю высоту дорожки, 44 */
+.sel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.sel select { width: 100%; min-width: 0; height: 44px; padding: 0 40px 0 16px; border: 0; border-radius: var(--r-ctl); background: var(--raise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23a3a4a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center / 18px 18px; color: var(--fg); font: inherit; text-overflow: ellipsis; appearance: none; -webkit-appearance: none; cursor: pointer; transition: background-color var(--t) var(--ease); }
+.rates-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+@media (min-width: 1000px) { .rates-body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
+/* клетки стоят от края карточки на «шаг вложенности»: поле карточки + зазор таблицы = --inset */
+.rcard { padding: calc(var(--inset) - 4px); border-radius: var(--r-card); background: var(--card); }
+.rtable { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.rtable th { padding: 6px 6px 2px; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--fg2); text-align: left; }
+.rtable th[scope="row"] { width: 68px; padding: 10px 6px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--fg); vertical-align: top; }
+.rtable thead th:first-child { width: 68px; }
+.rtable td { padding: 0; vertical-align: top; }
+.rcell, .rna { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; width: 100%; min-height: 72px; padding: 8px 10px; border-radius: var(--r-in); text-align: left; }
+.rcell { border: 0; background: var(--raise); color: var(--fg); font: inherit; transition: background-color var(--t) var(--ease), box-shadow var(--t) var(--ease); }
+button.rcell { cursor: pointer; }
+.rcell b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rcell span, .rcell i { font-size: 14px; line-height: 20px; color: var(--fg2); font-style: normal; }
+.rcell span { white-space: nowrap; }
+.rcell[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+.rna { color: var(--mute); font-size: 14px; line-height: 20px; padding-top: 10px; }
+@media (max-width: 639px) { .rtable [data-wide] { display: none; } .rcell, .rna { padding-inline: 6px; } .rtable th[scope="row"], .rtable thead th:first-child { width: 54px; } .rtable th[scope="row"] { padding-inline: 4px; font-size: 14px; line-height: 20px; padding-top: 10px; } }
+@media (max-width: 359px) { .rcell b { font-size: 14px; line-height: 20px; } }
+.rcmp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; padding: var(--pad); }
+.rcmp[hidden] { display: none; }
+.rcmp ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.rcmp li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: var(--r-in); background: var(--raise); }
+.rcmp li[aria-current="true"] { box-shadow: inset 0 0 0 1px var(--fg2); }
+.rcmp li > span { overflow: hidden; /* название модели — в одну строку */ text-overflow: ellipsis; white-space: nowrap; }
+.rcmp li b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rcmp li i { font-style: normal; font-size: 14px; line-height: 20px; color: var(--fg2); white-space: nowrap; min-width: 64px; text-align: right; }
+.rcmp .btn { justify-self: start; }
+
 /* ---------- наведение: только там, где есть мышь ---------- */
 @media (hover: hover) and (pointer: fine) {
   .btn:hover { background: var(--raise-2); }
@@ -275,6 +345,8 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
   a.shot { transition: background-color var(--t) var(--ease); }
   a.shot:hover { background: var(--raise); }
   .more summary:hover svg { color: var(--fg); }
+  .seg button:hover { color: var(--fg); }
+  .sel select:hover, button.rcell:hover { background-color: var(--raise-2); }
 }
 /* «меньше движения»: переходы выключаются через общую длительность, прокрутка к якорю — мгновенная */
 @media (prefers-reduced-motion: reduce) {
@@ -423,6 +495,13 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
         <div class="txt"><p class="b">Готовые промты: маркетинг, продажи, контент</p></div>
       </div></div>
     </section>
+    
+    <section class="block" id="more-chat">
+      <header class="bhead"><h2>Чат: ещё удобства</h2><div class="desc"><p class="lead">Мелочи вокруг ответа: варианты, подсказки, цена до отправки и файлы в панели справа.</p></div></header>
+      
+      <div class="fgrid"><div class="shot" style="--ar:390 / 160;--span:6"><div class="pic"><img src="assets/shots/f-chat-variants.jpg" alt="" width="780" height="320" loading="lazy" decoding="async"></div><div class="txt"><h3>Варианты ответа</h3><p class="small">«Перегенерировать» даёт новый ответ той же модели, а стрелки «‹ 2/2 ›» листают варианты.</p><ul class="chips"><li>только у последнего ответа</li></ul></div></div><div class="shot" style="--ar:760 / 311;--span:6"><div class="pic"><img src="assets/shots/f-chat-followups.jpg" alt="" width="1320" height="540" loading="lazy" decoding="async"></div><div class="txt"><h3>Подсказки продолжения</h3><p class="small">Под последним ответом — чипы с вопросами дальше: нажал, и вопрос сразу ушёл.</p></div></div><div class="shot" style="--ar:620 / 254;--span:6"><div class="pic"><img src="assets/shots/f-chat-writer.jpg" alt="" width="1240" height="508" loading="lazy" decoding="async"></div><div class="txt"><h3>Чем собрать файл</h3><p class="small">Если модель слабовата для файла, карточка предложит посильнее и покажет цену обеих.</p><ul class="chips"><li>выбор запомнится для этого чата</li></ul></div></div><div class="shot" style="--ar:440 / 180;--span:6"><div class="pic"><img src="assets/shots/f-chat-steps.jpg" alt="" width="880" height="360" loading="lazy" decoding="async"></div><div class="txt"><h3>Ход работы раскрывается</h3><p class="small">Над ответом с файлом — строка «Собрал файл · 4 шага»: нажми, и увидишь каждый шаг.</p></div></div></div>
+      <ul class="rowts"><li class="rowt"><h3>Цена до отправки</h3><p>Под полем видно, во сколько чанков примерно обойдётся запрос, ещё до отправки.</p><ul class="chips"><li>в мультичате не показывается</li></ul></li><li class="rowt"><h3>Файл открывается справа</h3><p>Таблица или документ открываются в панели справа с «Скачать»; ширину панели тянешь за край.</p></li><li class="rowt"><h3>Чат — в проект</h3><p>Меню «…» у чата → «Переместить в проект…»: старый диалог переедет в нужную папку.</p><ul class="chips"><li>с Plus</li></ul></li></ul>
+    </section>
   </div>
 
   <div class="group" id="images" data-nav="images">
@@ -440,6 +519,13 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
         <dl class="facts"><div><dt>Модели</dt><dd>Nano Banana 3, 2.1, 2 и 2 Lite · GPT Image 2.6 Sunburst и Flare · Seedream 5.5 · FLUX 3.1 Image и 3 Klein · Grok Imagine Image 2.0 · Qwen Image 3 Pro · MAI-Image 2.7, 2.7 Flash, 2.6 и 2.6 Flash.</dd></div><div><dt>Формат</dt><dd>1:1, 16:9, 9:16, 4:3, 3:4, 3:2, 2:3, 21:9.</dd></div><div><dt>Качество</dt><dd>1K и 2K. 4K — с тарифа Pro и только на Nano Banana 2 и 2.1. На Plus — до двух картинок за запуск.</dd></div><div><dt>Цена</dt><dd>Под полем: «Запрос обойдётся до … чанков». В примере — до 40 000.</dd></div><div><dt>Кнопки</dt><dd>«Референс» — взять картинку образцом. «В промпт» — вернуть описание в поле. «Повторить» — ещё дубль.</dd></div><div><dt>Своё фото</dt><dd>Перетащи на страницу — станет образцом для новой картинки.</dd></div></dl>
       </details>
     </article>
+    
+    <section class="block" id="more-images">
+      <header class="bhead"><h2>Картинки: кнопки и лента</h2><div class="desc"><p class="lead">Под каждой картинкой — кнопки для следующего шага, а ленту можно смотреть плиткой и фильтровать.</p></div></header>
+      <figure class="shot hero-shot" style="--ar:1148 / 436;--ar-m:732 / 436;--focus:left"><div class="pic"><img src="assets/shots/f-images-hero.jpg" alt="Лента «Картинок»: два варианта логотипа и кнопки «В промпт», «Референс», «Повторить»" width="2200" height="836" loading="lazy" decoding="async"></div><figcaption class="txt"><h3>Кнопки под результатом</h3><p class="small">«В промпт» вернёт промпт в поле, «Референс» возьмёт картинку образцом, «Повторить» сделает ещё дубль.</p><ul class="chips"><li>«Повторить» сразу тратит чанки</li></ul></figcaption></figure>
+      <div class="fgrid"><div class="shot" style="--ar:610 / 250;--span:6"><div class="pic"><img src="assets/shots/f-img-count.jpg" alt="" width="1220" height="500" loading="lazy" decoding="async"></div><div class="txt"><h3>Несколько картинок за раз</h3><p class="small">В сводке «1:1 · ×2 · 2K» — «Формат», «Качество» и «Количество»: сколько вариантов сделать за один запуск.</p><ul class="chips"><li>Plus — 2 за раз, Pro и Ultra — 4</li></ul></div></div><div class="shot" style="--ar:744 / 305;--span:6"><div class="pic"><img src="assets/shots/f-img-viewer-bar.jpg" alt="" width="1320" height="542" loading="lazy" decoding="async"></div><div class="txt"><h3>Кнопки в просмотре</h3><p class="small">Открой картинку: снизу «В промпт», «Референс», «Повторить», «Копировать», «Скачать» и «Изменить».</p></div></div><div class="shot" style="--ar:737 / 302;--span:6"><div class="pic"><img src="assets/shots/f-img-filters.jpg" alt="" width="1320" height="540" loading="lazy" decoding="async"></div><div class="txt"><h3>Фильтры ленты</h3><p class="small">«Фильтры» → «Показать»: «Все», «Избранное» или «Ошибки»; там же «Выбрать» и вид ленты.</p><ul class="chips"><li>♥ в избранное — с Plus</li></ul></div></div><div class="shot" style="--ar:760 / 311;--span:6"><div class="pic"><img src="assets/shots/f-img-grid.jpg" alt="" width="1320" height="540" loading="lazy" decoding="async"></div><div class="txt"><h3>Лента или сетка</h3><p class="small">В «Фильтрах» переключи вид на «Лента» или «Сетка» — Сабка запомнит выбор.</p></div></div></div>
+      <ul class="rowts"><li class="rowt"><h3>Выбрать несколько</h3><p>«Фильтры» → «Выбрать» или Shift/Ctrl + клик: отметь картинки и нажми «Скачать N» или «Удалить N».</p></li></ul>
+    </section>
     
     <article class="block" id="editor">
       <header class="bhead"><h2>Нажми на объект — и поменяй его</h2><div class="desc"><p class="lead">Редактор сам находит предметы на картинке. Дальше — «Убрать», «Цвет» или правка своими словами.</p><ul class="chips"><li>Ночь · фон · дождь</li><li>Кисть и рамка</li></ul></div></header>
@@ -465,6 +551,13 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
         <span class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>
       </div>
     </section>
+    
+    <section class="block" id="more-editor">
+      <header class="bhead"><h2>Редактор: инструменты</h2><div class="desc"><p class="lead">Правка по месту: выдели область рамкой или кистью и напиши, что в ней поменять.</p></div></header>
+      <figure class="shot hero-shot" style="--ar:1440 / 810;--ar-m:1 / 1;--focus:47.6%"><div class="pic"><img src="assets/shots/f-editor-hero.jpg" alt="Редактор: область кистью и область рамкой, у каждой своя просьба, кнопка «Применить 2 изменения»" width="2200" height="1238" loading="lazy" decoding="async"></div><figcaption class="txt"><h3>Рамка и своя просьба</h3><p class="small">«Выбор»: обведи участок рамкой и напиши, что с ним сделать — у каждой области свой запрос.</p><ul class="chips"><li>до 24 изменений, 600 знаков на область</li></ul></figcaption></figure>
+      <div class="fgrid"><div class="shot" style="--ar:537 / 220;--span:4"><div class="pic"><img src="assets/shots/f-edit-brush.jpg" alt="" width="1074" height="440" loading="lazy" decoding="async"></div><div class="txt"><h3>Кисть и её размер</h3><p class="small">Закрась место «Кистью» (клавиша B) и напиши просьбу; «Размер» задаёт толщину кисти.</p></div></div><div class="shot" style="--ar:464 / 190;--span:4"><div class="pic"><img src="assets/shots/f-edit-objects.jpg" alt="" width="928" height="380" loading="lazy" decoding="async"></div><div class="txt"><h3>Объекты на картинке</h3><p class="small">Редактор сам находит предметы: нажми на найденный — «Убрать» или «Цвет».</p></div></div><div class="shot" style="--ar:572 / 234;--span:4"><div class="pic"><img src="assets/shots/f-edit-quick.jpg" alt="" width="1144" height="468" loading="lazy" decoding="async"></div><div class="txt"><h3>Быстрые правки</h3><p class="small">Одна кнопка вместо запроса: «Сделать ночь», «Заменить фон», «Добавить дождь».</p><ul class="chips"><li>«Заменить фон» — не удаление фона</li></ul></div></div><div class="shot" style="--ar:390 / 160;--span:4"><div class="pic"><img src="assets/shots/f-edit-variant.jpg" alt="" width="780" height="320" loading="lazy" decoding="async"></div><div class="txt"><h3>Ещё вариант и сравнение</h3><p class="small">После правки — «Ещё вариант», «Сравнить с оригиналом» (держи кнопку), скачать или скопировать.</p></div></div><div class="shot" style="--ar:400 / 164;--span:4"><div class="pic"><img src="assets/shots/f-edit-upload.jpg" alt="" width="800" height="328" loading="lazy" decoding="async"></div><div class="txt"><h3>Правка своего фото</h3><p class="small">Вкладка «Редактирование» → «Загрузить фото» или перетащи файл: JPG, PNG или WebP.</p></div></div><div class="shot" style="--ar:440 / 180;--span:4"><div class="pic"><img src="assets/shots/f-edit-entry.jpg" alt="" width="880" height="360" loading="lazy" decoding="async"></div><div class="txt"><h3>Редактор из просмотра</h3><p class="small">В просмотре картинки «Выделить» и «Кисть» сразу открывают редактор с нужным инструментом.</p></div></div></div>
+      <ul class="rowts"><li class="rowt"><h3>Перенос объекта</h3><p>Найденный объект можно будет перетащить на новое место.</p><ul class="chips"><li class="new">Скоро</li></ul></li></ul>
+    </section>
   </div>
 
   <div class="group" id="video" data-nav="video">
@@ -489,6 +582,13 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
         <dl class="facts"><div><dt>Модели</dt><dd>Kling 4.5 и 4.0 Flash · Seedance 2.5, 2.5 Flash, 2.0 Fast и Mini · HappyWan и Prime · Wan 3.0 · Veo 3.1 Lite · Gemini Omni 1.2 Flash · Grok Imagine Video, 1.5 и 1.5 Lite · HappyHorse 1.1 · Hailuo 3 · HeyGen Video 1.</dd></div><div><dt>Тарифы</dt><dd>Plus: 14 моделей, ролики до 8 секунд, 480p и 720p. Pro: все 17, включая Seedance 2.5, длинные ролики и 1080p.</dd></div><div><dt>Кадры</dt><dd>Первый кадр есть у всех, последний — у части моделей. «Оживить» переносит картинку первым кадром сама.</dd></div><div><dt>Цена</dt><dd>В примере 4 секунды 720p — до 100 000 чанков. Множитель у моделей от x30 до x246.</dd></div><div><dt>Если не доехал</dt><dd>Бывает «Связь оборвалась». Чанки при этом не списываются — запусти ещё раз.</dd></div></dl>
       </details>
     </article>
+    
+    <section class="block" id="more-video">
+      <header class="bhead"><h2>Видео: кнопки и настройки</h2><div class="desc"><p class="lead">Ролик можно повторить, взять образцом или начать с кадра, а длительность задать ползунком.</p></div></header>
+      
+      <div class="fgrid"><div class="shot" style="--ar:693 / 284;--span:6"><div class="pic"><img src="assets/shots/f-vid-buttons.jpg" alt="" width="1320" height="540" loading="lazy" decoding="async"></div><div class="txt"><h3>Кнопки у ролика</h3><p class="small">«Референс» отправляет сам ролик образцом в следующий запуск, «В промпт» возвращает промпт в поле.</p><ul class="chips"><li>«Повторить» — новый платный запуск</li></ul></div></div><div class="shot" style="--ar:354 / 145;--span:6"><div class="pic"><img src="assets/shots/f-vid-settings.jpg" alt="" width="708" height="290" loading="lazy" decoding="async"></div><div class="txt"><h3>Длительность ползунком</h3><p class="small">Сводка «16:9 · 720p · 5с» открывает «Формат», «Качество» и ползунок «Длительность»; у Seedance ещё «Звук».</p><ul class="chips"><li>Plus: до 8 с, 480p или 720p</li></ul></div></div><div class="shot" style="--ar:392 / 161;--span:6"><div class="pic"><img src="assets/shots/f-vid-frames.jpg" alt="" width="784" height="322" loading="lazy" decoding="async"></div><div class="txt"><h3>Первый и последний кадр</h3><p class="small">Фото в поле становится «Первым кадром»; у части моделей рядом есть и слот «Последний кадр».</p></div></div><div class="shot" style="--ar:816 / 334;--span:6"><div class="pic"><img src="assets/shots/f-vid-status.jpg" alt="" width="1320" height="540" loading="lazy" decoding="async"></div><div class="txt"><h3>Статус с часами</h3><p class="small">Пока ролик готовится, на плитке «Делаю ролик» с часами, а ближе к концу — «Почти готово».</p></div></div></div>
+      <ul class="rowts"><li class="rowt"><h3>Пять секунд на отмену</h3><p>После стрелки над полем идёт «Отправка через 5 с» — успей нажать «Отменить», если передумал.</p><ul class="chips"><li>после отправки ролик не остановить</li></ul></li><li class="rowt"><h3>Ролик или звук образцом</h3><p>К Seedance, Wan 3.0, Hailuo 3 и HeyGen можно приложить ролик mp4/mov или звук mp3/wav как образец.</p><ul class="chips"><li>пока он приложен, «Звук» не выключить</li></ul></li></ul>
+    </section>
   </div>
 
   <div class="group" id="agent" data-nav="agent">
@@ -554,6 +654,13 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
       </div>
       </div>
     </section>
+    
+    <section class="block" id="more-library">
+      <header class="bhead"><h2>Библиотека, проекты, память</h2><div class="desc"><p class="lead">Всё сделанное лежит в одном месте, а проекты держат контекст задачи.</p></div></header>
+      
+      <div class="fgrid"><div class="shot" style="--ar:480 / 197;--span:6"><div class="pic"><img src="assets/shots/f-lib-filters.jpg" alt="" width="960" height="394" loading="lazy" decoding="async"></div><div class="txt"><h3>Разделы и выбор в библиотеке</h3><p class="small">Разделы «Сгенерированные», «Загруженные», «Избранное», фильтр форматов и «Выбрать», чтобы скачать пачкой.</p><ul class="chips"><li>избранное — с Plus</li></ul></div></div><div class="shot" style="--ar:420 / 172;--span:6"><div class="pic"><img src="assets/shots/f-proj-sort.jpg" alt="" width="840" height="344" loading="lazy" decoding="async"></div><div class="txt"><h3>Поиск и сортировка проектов</h3><p class="small">В «Проектах» есть поиск и сортировка: «Недавняя активность», «Дата создания» или «Имя».</p><ul class="chips"><li>проекты — с Plus</li></ul></div></div></div>
+      <ul class="rowts"><li class="rowt"><h3>Инструкции и файлы проекта</h3><p>Инструкции действуют во всех диалогах проекта; файлы знаний можно загрузить или вставить текстом.</p><ul class="chips"><li>инструкции — до 4000 знаков</li></ul></li><li class="rowt"><h3>Забыть факт словами</h3><p>Напиши «забудь, что я веду блог» — Сабка сотрёт подходящие факты.</p><ul class="chips"><li>память — с Plus</li></ul></li></ul>
+    </section>
     <section class="block" id="ux">
       <header class="bhead"><h2>Сделано аккуратно</h2><div class="desc"><p class="lead">Цена до запуска, понятные статусы и телефон без установки приложения.</p></div></header>
       <div class="ux">
@@ -567,16 +674,49 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
     </section>
   </div>
 
-  <section class="block" id="pricing" data-nav="pricing">
+  <div class="group" id="pricing" data-nav="pricing">
+  <section class="block" id="plans">
     <header class="bhead"><h2>Сколько стоит — в четырёх карточках</h2></header>
     <div class="grid g4"><article class="plan"><h3>Air</h3><p class="num">333 ₽ <small>в месяц</small></p><ul><li>1,5 млн чанков</li><li class="dim">≈ 8⁠–⁠250 ответов</li><li class="dim">≈ 50 картинок</li><li class="dim">видео нет</li></ul><p class="small">Тексты, картинки, поиск в сети.</p></article><article class="plan main"><h3>Plus</h3><p class="num">1 099 ₽ <small>в месяц</small></p><ul><li>4 млн чанков</li><li class="dim">≈ 23⁠–⁠680 ответов</li><li class="dim">≈ 130 картинок</li><li class="dim">≈ 15 видео</li></ul><p class="small">Видео (14 моделей, до 8 секунд), проекты, память.</p></article><article class="plan"><h3>Pro</h3><p class="num">1 899 ₽ <small>в месяц</small></p><ul><li>8 млн чанков</li><li class="dim">≈ 47⁠–⁠1 300 ответов</li><li class="dim">≈ 260 картинок</li><li class="dim">≈ 30 видео</li></ul><p class="small">Все модели, картинки 4K, длинные ролики и 1080p.</p></article><article class="plan"><h3>Ultra</h3><p class="num">от 4 490 ₽ <small>в месяц</small></p><ul><li>от 20 млн чанков</li><li class="dim">≈ 110⁠–⁠3 400 ответов</li><li class="dim">≈ 660 картинок</li><li class="dim">≈ 76 видео</li></ul><p class="small">Всё из Pro. Объём на выбор: 20, 30, 40 или 100 млн; оценки — для 20 млн.</p></article></div>
-    <ul class="steps row3" data-mark>
-      <li data-m="0 ₽">Бесплатно: 10 запросов в день. Картинок и видео нет.</li>
-      <li data-m="x">Чанки — общий счёт на всё. Сильнее модель — выше множитель.</li>
-      <li data-m="+1">Миллион чанков за друга — обоим, после его первой оплаты.</li>
-    </ul>
     <p class="small fine">Цены и оценки «≈» — со страницы тарифов sabka.pro на 20 декабря 2026. Новым пользователям сайт в первые сутки показывает Plus за 899 ₽. Актуальные цены — <a href="https://sabka.pro/pricing" target="_blank" rel="noopener">sabka.pro/pricing</a>.</p>
   </section>
+  
+    <section class="block" id="money">
+      <header class="bhead"><h2>Как считаются деньги</h2><div class="desc"><p class="lead">Расход идёт в чанках — по реальной стоимости каждого запроса. Цену видно до отправки.</p></div></header>
+      <div class="grid g23">
+        <article class="panel"><h3>Что такое чанк</h3><p>Внутренняя единица расхода: списывается по реальной стоимости запроса, 4000 чанков равны одному рублю. Короткий вопрос быстрой модели стоит несколько тысяч чанков, генерация видео — сотни тысяч.</p></article>
+        <article class="panel"><h3>Что сгорает, а что нет</h3><p>Чанки тарифа обновляются с каждой оплатой. Чанки, купленные пополнением, остаются на аккаунте навсегда и при смене тарифа не сгорают.</p></article>
+        <article class="panel"><h3>Переход на тариф выше</h3><p>Стоит разницу в цене, а неизрасходованные чанки переезжают на новый тариф.</p></article>
+        <article class="panel"><h3>Бесплатный тариф</h3><p>10 запросов в день к 10+ нейросетям. Без карты и без ограничения по времени. Картинок и видео в нём нет.</p></article>
+        <article class="panel"><h3>Скидка в первые сутки</h3><p>Первые сутки после регистрации Сабка Plus стоит 899 ₽ вместо 1099 ₽.</p></article>
+        <article class="panel"><h3>Миллион за друга</h3><p>Миллион чанков — обоим, после первой оплаты тарифа приглашённым. Эти чанки тоже не сгорают.</p></article>
+      </div>
+    </section>
+
+    <section class="block" id="topup">
+      <header class="bhead"><h2>Докупка: когда чанки кончились раньше месяца</h2><div class="desc"><p class="lead">Разовый платёж от 100 ₽: 4 000 чанков за рубль. Докупленные чанки не сгорают в конце месяца.</p><ul class="chips"><li>Картой или по СБП</li><li>Тариф менять не нужно</li></ul></div></header>
+      <ul class="ladder" aria-label="Сколько чанков даёт докупка"><li><b>100 ₽</b><span class="small">+ 400 000 чанков</span></li><li><b>200 ₽</b><span class="small">+ 800 000 чанков</span></li><li><b>500 ₽</b><span class="small">+ 2 млн чанков</span></li><li><b>1 000 ₽</b><span class="small">+ 4 млн чанков</span></li><li><b>2 000 ₽</b><span class="small">+ 8 млн чанков</span></li><li><b>5 000 ₽</b><span class="small">+ 20 млн чанков</span></li></ul>
+      <figure class="shot wide-only" style="--ar:1258 / 277"><div class="pic"><img src="assets/shots/x-topup.jpg" alt="Блок «Докупка чанков» на странице тарифов: ползунок суммы от 100 до 5 000 ₽, «500 ₽ ≈ 11–340 ответов, ≈ 66 картинок» и кнопка «Докупить на 500 ₽»" width="2200" height="484" loading="lazy" decoding="async"></div></figure>
+      <p class="small fine">Где: страница тарифов → «Докупить чанки» или меню профиля → «Пополнить баланс». По оценке сайта, 500 ₽ — это примерно 11⁠–⁠340 ответов или 66 картинок, смотря какая модель.</p>
+    </section>
+
+    <section class="block" id="rates">
+      <header class="bhead"><h2>Сколько стоит генерация</h2><div class="desc"><p class="lead">Цена картинки и ролика зависит от модели, качества и длины. Это та же оценка, которую Сабка показывает под полем перед отправкой.</p></div></header>
+      <div class="rates" data-rates>
+        <div class="rates-bar">
+          <div class="seg" role="group" aria-label="Что считаем"><button type="button" aria-pressed="true" data-mod="video">Видео</button><button type="button" aria-pressed="false" data-mod="image">Картинки</button></div>
+          <label class="sel"><span class="small">Модель</span><select data-model><option>Grok Imagine Video 1.5 Lite</option></select></label>
+          <label class="sel"><span class="small">Рубли — по курсу</span><select data-rate><option value="topup">Докупка · 4 000 чанков за 1 ₽</option><option value="sabka-air">Air · 4 505 чанков за 1 ₽</option><option value="sabka-plus">Plus · 3 640 чанков за 1 ₽</option><option value="sabka-pro">Pro · 4 213 чанков за 1 ₽</option><option value="sabka-ultra-20">Ultra 20 млн · 4 454 чанков за 1 ₽</option><option value="sabka-ultra-30">Ultra 30 млн · 4 484 чанков за 1 ₽</option><option value="sabka-ultra-40">Ultra 40 млн · 4 499 чанков за 1 ₽</option><option value="sabka-ultra-100">Ultra 100 млн · 4 386 чанков за 1 ₽</option></select></label>
+        </div>
+        <div class="rates-body">
+          <div class="rcard" data-table><p class="rcap" data-static>Grok Imagine Video 1.5 Lite · рубли по цене докупки</p><table class="rtable"><thead><tr><th scope="col"><span class="sr">Качество</span></th><th scope="col">5 с</th><th scope="col">8 с</th><th scope="col" data-wide>10 с</th><th scope="col">15 с</th><th scope="col" data-wide>30 с</th></tr></thead><tbody><tr><th scope="row">480p</th><td><span class="rcell"><b>64 000</b><span>≈ 16 ₽</span></span></td><td><span class="rcell"><b>110 000</b><span>≈ 28 ₽</span></span></td><td data-wide><span class="rcell"><b>130 000</b><span>≈ 33 ₽</span><i>с Pro</i></span></td><td><span class="rcell"><b>200 000</b><span>≈ 50 ₽</span><i>с Pro</i></span></td><td data-wide><span class="rna">нет</span></td></tr><tr><th scope="row">720p</th><td><span class="rcell"><b>96 000</b><span>≈ 24 ₽</span></span></td><td><span class="rcell"><b>160 000</b><span>≈ 40 ₽</span></span></td><td data-wide><span class="rcell"><b>200 000</b><span>≈ 50 ₽</span><i>с Pro</i></span></td><td><span class="rcell"><b>290 000</b><span>≈ 73 ₽</span><i>с Pro</i></span></td><td data-wide><span class="rna">нет</span></td></tr><tr><th scope="row">1080p</th><td><span class="rcell"><b>450 000</b><span>≈ 113 ₽</span><i>с Pro</i></span></td><td><span class="rcell"><b>720 000</b><span>≈ 180 ₽</span><i>с Pro</i></span></td><td data-wide><span class="rcell"><b>900 000</b><span>≈ 225 ₽</span><i>с Pro</i></span></td><td><span class="rcell"><b>1,4 млн</b><span>≈ 350 ₽</span><i>с Pro</i></span></td><td data-wide><span class="rna">нет</span></td></tr></tbody></table></div>
+          <div class="rcard rcmp" data-compare hidden><h3 data-cmp-title></h3><ol data-cmp></ol><button class="btn" type="button" data-cmp-all hidden>Показать все</button></div>
+        </div>
+        <p class="small fine">В клетке — чанки за одну генерацию и рубли по выбранному курсу. «с Pro» — настройка открыта с этого тарифа, «нет» — модель так не снимает. Оценка по каталогу sabka.pro на 20 декабря 2026, округлена вверх; точную цену запроса Сабка покажет перед отправкой. Тарифы — <a href="https://sabka.pro/pricing" target="_blank" rel="noopener">sabka.pro/pricing</a>.</p>
+      </div>
+      <script type="application/json" id="rates-data">{"asOf":"2026-12-20","defaultModel":"x-ai/grok-imagine-video-1.5-lite","baseline":{"video":"Plus","image":"Air"},"rates":[{"id":"topup","label":"Докупка · 4 000 чанков за 1 ₽","short":"по цене докупки","perRub":4000},{"id":"sabka-air","label":"Air · 4 505 чанков за 1 ₽","short":"по цене Air","perRub":4504.504504504504},{"id":"sabka-plus","label":"Plus · 3 640 чанков за 1 ₽","short":"по цене Plus","perRub":3639.6724294813466},{"id":"sabka-pro","label":"Pro · 4 213 чанков за 1 ₽","short":"по цене Pro","perRub":4212.74354923644},{"id":"sabka-ultra-20","label":"Ultra 20 млн · 4 454 чанков за 1 ₽","short":"по цене Ultra 20 млн","perRub":4454.342984409799},{"id":"sabka-ultra-30","label":"Ultra 30 млн · 4 484 чанков за 1 ₽","short":"по цене Ultra 30 млн","perRub":4484.304932735426},{"id":"sabka-ultra-40","label":"Ultra 40 млн · 4 499 чанков за 1 ₽","short":"по цене Ultra 40 млн","perRub":4499.437570303712},{"id":"sabka-ultra-100","label":"Ultra 100 млн · 4 386 чанков за 1 ₽","short":"по цене Ultra 100 млн","perRub":4385.964912280701}],"video":{"columns":[5,8,10,15,30],"models":[{"id":"google/veo-3.1-lite","name":"Veo 3.1 Lite","provider":"Google","tag":null,"from":260000,"rows":[{"q":"720p","cells":[null,[260000,null],null,null,null]},{"q":"1080p","cells":[null,[410000,"с Pro"],null,null,null]}]},{"id":"google/gemini-omni-1.2-flash","name":"Gemini Omni 1.2 Flash","provider":"Google","tag":null,"from":230000,"rows":[{"q":"720p","cells":[[230000,null],[360000,null],[450000,"с Pro"],[670000,"с Pro"],null]},{"q":"1080p","cells":[[340000,"с Pro"],[540000,"с Pro"],[670000,"с Pro"],[1100000,"с Pro"],null]},{"q":"4K","cells":[[670000,"с Pro"],[1100000,"с Pro"],[1400000,"с Pro"],[2100000,"с Pro"],null]}]},{"id":"bytedance/seedance-2.0-fast","name":"Seedance 2.0 Fast","provider":"ByteDance","tag":null,"from":190000,"rows":[{"q":"480p","cells":[[190000,null],[300000,null],[370000,"с Pro"],[550000,"с Pro"],null]},{"q":"720p","cells":[[400000,null],[630000,null],[790000,"с Pro"],[1200000,"с Pro"],null]}]},{"id":"bytedance/seedance-2.0-mini","name":"Seedance 2.0 Mini","provider":"ByteDance","tag":null,"from":120000,"rows":[{"q":"480p","cells":[[120000,null],[190000,null],[230000,"с Pro"],[350000,"с Pro"],null]},{"q":"720p","cells":[[250000,null],[400000,null],[490000,"с Pro"],[740000,"с Pro"],null]}]},{"id":"x-ai/grok-imagine-video","name":"Grok Imagine Video","provider":"xAI","tag":null,"from":160000,"rows":[{"q":"480p","cells":[[160000,null],[260000,null],[320000,"с Pro"],[480000,"с Pro"],null]},{"q":"720p","cells":[[230000,null],[360000,null],[450000,"с Pro"],[680000,"с Pro"],null]}]},{"id":"x-ai/grok-imagine-video-1.5","name":"Grok Imagine Video 1.5","provider":"xAI","tag":null,"from":260000,"rows":[{"q":"480p","cells":[[260000,null],[410000,null],[520000,"с Pro"],[770000,"с Pro"],null]},{"q":"720p","cells":[[450000,null],[720000,null],[900000,"с Pro"],[1400000,"с Pro"],null]},{"q":"1080p","cells":[[800000,"с Pro"],[1300000,"с Pro"],[1600000,"с Pro"],[2400000,"с Pro"],null]}]},{"id":"x-ai/grok-imagine-video-1.5-lite","name":"Grok Imagine Video 1.5 Lite","provider":"xAI","tag":null,"from":64000,"rows":[{"q":"480p","cells":[[64000,null],[110000,null],[130000,"с Pro"],[200000,"с Pro"],null]},{"q":"720p","cells":[[96000,null],[160000,null],[200000,"с Pro"],[290000,"с Pro"],null]},{"q":"1080p","cells":[[450000,"с Pro"],[720000,"с Pro"],[900000,"с Pro"],[1400000,"с Pro"],null]}]},{"id":"alibaba/happyhorse-1.1","name":"HappyHorse 1.1","provider":"Alibaba","tag":null,"from":320000,"rows":[{"q":"720p","cells":[[320000,null],[510000,null],[640000,"с Pro"],[950000,"с Pro"],null]},{"q":"1080p","cells":[[410000,"с Pro"],[660000,"с Pro"],[820000,"с Pro"],[1300000,"с Pro"],null]}]},{"id":"bytedance/seedance-2.5","name":"Seedance 2.5","provider":"ByteDance","tag":"Pro","from":340000,"rows":[{"q":"480p","cells":[[340000,"с Pro"],[540000,"с Pro"],[670000,"с Pro"],[1000000,"с Pro"],[2000000,"с Pro"]]},{"q":"720p","cells":[[750000,"с Pro"],[1200000,"с Pro"],[1500000,"с Pro"],[2300000,"с Pro"],[4500000,"с Pro"]]},{"q":"1080p","cells":[[1900000,"с Pro"],[3000000,"с Pro"],[3700000,"с Pro"],[5600000,"с Pro"],[12000000,"с Pro"]]}]},{"id":"bytedance/seedance-2.5-flash","name":"Seedance 2.5 Flash","provider":"ByteDance","tag":"Pro","from":220000,"rows":[{"q":"480p","cells":[[220000,"с Pro"],[350000,"с Pro"],[440000,"с Pro"],[660000,"с Pro"],[1400000,"с Pro"]]},{"q":"720p","cells":[[490000,"с Pro"],[790000,"с Pro"],[980000,"с Pro"],[1500000,"с Pro"],[3000000,"с Pro"]]}]},{"id":"alibaba/wan-3.0","name":"Wan 3.0","provider":"Alibaba","tag":null,"from":160000,"rows":[{"q":"480p","cells":[[160000,null],[260000,null],[320000,"с Pro"],[480000,"с Pro"],null]},{"q":"720p","cells":[[320000,null],[520000,null],[640000,"с Pro"],[960000,"с Pro"],null]},{"q":"1080p","cells":[[640000,"с Pro"],[1100000,"с Pro"],[1300000,"с Pro"],[2000000,"с Pro"],null]}]},{"id":"alibaba/happywan","name":"HappyWan","provider":"Alibaba","tag":null,"from":160000,"rows":[{"q":"480p","cells":[[160000,null],[260000,null],[320000,"с Pro"],[480000,"с Pro"],null]},{"q":"720p","cells":[[320000,null],[520000,null],[640000,"с Pro"],[960000,"с Pro"],null]},{"q":"1080p","cells":[[640000,"с Pro"],[1100000,"с Pro"],[1300000,"с Pro"],[2000000,"с Pro"],null]}]},{"id":"alibaba/happywan-prime","name":"HappyWan Prime","provider":"Alibaba","tag":"Pro","from":220000,"rows":[{"q":"480p","cells":[[220000,"с Pro"],[350000,"с Pro"],[440000,"с Pro"],[660000,"с Pro"],null]},{"q":"720p","cells":[[450000,"с Pro"],[720000,"с Pro"],[900000,"с Pro"],[1400000,"с Pro"],null]},{"q":"1080p","cells":[[900000,"с Pro"],[1500000,"с Pro"],[1800000,"с Pro"],[2700000,"с Pro"],null]}]},{"id":"kwaivgi/kling-v4.0-flash","name":"Kling 4.0 Flash","provider":"Kling","tag":null,"from":310000,"rows":[{"q":"720p","cells":[[310000,null],[490000,null],[610000,"с Pro"],[910000,"с Pro"],null]}]},{"id":"kwaivgi/kling-v4.5-preview","name":"Kling 4.5","provider":"Kling","tag":null,"from":220000,"rows":[{"q":"480p","cells":[[220000,null],[340000,null],[430000,"с Pro"],[640000,"с Pro"],[1300000,"с Pro"]]},{"q":"1080p","cells":[[790000,"с Pro"],[1300000,"с Pro"],[1600000,"с Pro"],[2400000,"с Pro"],[4800000,"с Pro"]]}]},{"id":"minimax/hailuo-3","name":"Hailuo 3","provider":"MiniMax","tag":null,"from":420000,"rows":[{"q":"2K","cells":[[420000,"с Pro"],[670000,"с Pro"],[840000,"с Pro"],[1300000,"с Pro"],null]}]},{"id":"heygen/heygen-video-1","name":"HeyGen Video 1","provider":"HeyGen","tag":null,"from":64000,"rows":[{"q":"480p","cells":[[64000,null],[110000,null],[130000,"с Pro"],[200000,"с Pro"],[390000,"с Pro"]]},{"q":"768p","cells":[[120000,"с Pro"],[180000,"с Pro"],[230000,"с Pro"],[340000,"с Pro"],[680000,"с Pro"]]},{"q":"2K","cells":[[240000,"с Pro"],[390000,"с Pro"],[480000,"с Pro"],[720000,"с Pro"],[1500000,"с Pro"]]}]}],"narrow":[5,8,15]},"image":{"columns":[1,2,4],"models":[{"id":"google/gemini-3.1-flash-image","name":"Nano Banana 2","provider":"Google","tag":null,"from":45000,"rows":[{"q":"1K","cells":[[45000,null],[90000,"с Plus"],[180000,"с Pro"]]},{"q":"2K","cells":[[64000,null],[130000,"с Plus"],[260000,"с Pro"]]},{"q":"4K","cells":[[96000,"с Pro"],[200000,"с Pro"],[390000,"с Pro"]]}]},{"id":"google/gemini-3.1-flash-lite-image","name":"Nano Banana 2 Lite","provider":"Google","tag":null,"from":23000,"rows":[{"q":"1K","cells":[[23000,null],[45000,"с Plus"],[90000,"с Pro"]]}]},{"id":"x-ai/grok-imagine-image-2.0","name":"Grok Imagine Image 2.0","provider":"xAI","tag":null,"from":32000,"rows":[{"q":"1K","cells":[[32000,null],[64000,"с Plus"],[130000,"с Pro"]]},{"q":"2K","cells":[[45000,null],[90000,"с Plus"],[180000,"с Pro"]]}]},{"id":"microsoft/mai-image-2.6","name":"MAI-Image-2.6","provider":"Microsoft","tag":null,"from":32000,"rows":[{"q":"1K","cells":[[32000,null],[63000,"с Plus"],[130000,"с Pro"]]}]},{"id":"microsoft/mai-image-2.6-flash","name":"MAI-Image-2.6-Flash","provider":"Microsoft","tag":null,"from":16000,"rows":[{"q":"1K","cells":[[16000,null],[32000,"с Plus"],[63000,"с Pro"]]}]},{"id":"microsoft/mai-image-2.7","name":"MAI-Image-2.7","provider":"Microsoft","tag":null,"from":29000,"rows":[{"q":"1K","cells":[[29000,null],[57000,"с Plus"],[120000,"с Pro"]]}]},{"id":"microsoft/mai-image-2.7-flash","name":"MAI-Image-2.7-Flash","provider":"Microsoft","tag":null,"from":8400,"rows":[{"q":"1K","cells":[[8400,null],[17000,"с Plus"],[34000,"с Pro"]]}]},{"id":"openai/gpt-image-2.6-sunburst","name":"GPT Image 2.6 Sunburst","provider":"OpenAI","tag":null,"from":42000,"rows":[{"q":"1K","cells":[[42000,null],[84000,"с Plus"],[170000,"с Pro"]]}]},{"id":"openai/gpt-image-2.6-flare","name":"GPT Image 2.6 Flare","provider":"OpenAI","tag":null,"from":36000,"rows":[{"q":"1K","cells":[[36000,null],[71000,"с Plus"],[150000,"с Pro"]]}]},{"id":"google/gemini-nano-banana-2.1","name":"Nano Banana 2.1","provider":"Google","tag":null,"from":22000,"rows":[{"q":"1K","cells":[[22000,null],[44000,"с Plus"],[88000,"с Pro"]]},{"q":"2K","cells":[[33000,null],[66000,"с Plus"],[140000,"с Pro"]]},{"q":"4K","cells":[[73000,"с Pro"],[150000,"с Pro"],[290000,"с Pro"]]}]},{"id":"google/gemini-nano-banana-3","name":"Nano Banana 3","provider":"Google","tag":null,"from":22000,"rows":[{"q":"1K","cells":[[22000,null],[44000,"с Plus"],[88000,"с Pro"]]},{"q":"2K","cells":[[33000,null],[66000,"с Plus"],[140000,"с Pro"]]}]},{"id":"bytedance-seed/seedream-5-5","name":"Seedream 5.5","provider":"ByteDance","tag":null,"from":13000,"rows":[{"q":"1K","cells":[[13000,null],[26000,"с Plus"],[52000,"с Pro"]]},{"q":"2K","cells":[[23000,null],[45000,"с Plus"],[90000,"с Pro"]]}]},{"id":"black-forest-labs/flux-3-image-klein","name":"FLUX 3 Klein","provider":"Black Forest Labs","tag":null,"from":5800,"rows":[{"q":"1K","cells":[[5800,null],[12000,"с Plus"],[24000,"с Pro"]]},{"q":"2K","cells":[[9000,null],[18000,"с Plus"],[36000,"с Pro"]]}]},{"id":"black-forest-labs/flux-3-1-image","name":"FLUX 3.1 Image","provider":"Black Forest Labs","tag":null,"from":15000,"rows":[{"q":"1K","cells":[[15000,null],[29000,"с Plus"],[58000,"с Pro"]]},{"q":"2K","cells":[[29000,null],[58000,"с Plus"],[120000,"с Pro"]]}]},{"id":"qwen/qwen-image-3-pro","name":"Qwen Image 3 Pro","provider":"Qwen","tag":null,"from":26000,"rows":[{"q":"1K","cells":[[26000,null],[52000,"с Plus"],[110000,"с Pro"]]},{"q":"2K","cells":[[48000,null],[96000,"с Plus"],[200000,"с Pro"]]}]}],"narrow":[1,2,4]}}</script>
+    </section>
+  </div>
 
 </main>
 <footer class="foot">
@@ -667,6 +807,64 @@ html:not(.js) .clip-ctl, html:not(.js) .ba .knob, html:not(.js) .ba input, html:
   if (finePointer && "IntersectionObserver" in window) {
     const lazy = new IntersectionObserver((entries, o) => { entries.forEach((e) => { if (!e.isIntersecting) return; const f = e.target.querySelector("iframe[data-src]"); o.unobserve(e.target); if (!f) return; f.src = f.dataset.src; f.hidden = false; }); }, { rootMargin: "400px 0px" });
     $("iframe[data-src]").forEach((f) => lazy.observe(f.parentElement));
+  }
+
+  /* ---------- расценки: модель × качество × длина, рубли по выбранному курсу ---------- */
+  const ratesRoot = document.querySelector("[data-rates]"), ratesJson = document.getElementById("rates-data");
+  if (ratesRoot && ratesJson) {
+    const data = JSON.parse(ratesJson.textContent);
+    const el = (s) => ratesRoot.querySelector(s);
+    const modelSel = el("[data-model]"), rateSel = el("[data-rate]"), tableBox = el("[data-table]"), cmpBox = el("[data-compare]"), cmpTitle = el("[data-cmp-title]"), cmpList = el("[data-cmp]"), cmpAll = el("[data-cmp-all]");
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const fmt = (v) => (v >= 1e6 ? (v / 1e6).toLocaleString("ru-RU") + "\u00a0млн" : v.toLocaleString("ru-RU"));
+    const rub = (chunks, per) => { const r = chunks / per; if (r < 0.1) return "<\u00a00,1\u00a0₽"; return "≈\u00a0" + (r < 10 ? r.toLocaleString("ru-RU", { maximumFractionDigits: 1 }) : Math.round(r).toLocaleString("ru-RU")) + "\u00a0₽"; };
+    const colLabel = (mod, c) => (mod === "video" ? c + "\u00a0с" : c + "\u00a0шт.");
+    const state = { mod: "video", id: data.defaultModel, rate: data.rates[0].id, cell: null, all: false };
+    const set = () => data[state.mod];
+    const model = () => set().models.find((m) => m.id === state.id) || set().models[0];
+    const perRub = () => (data.rates.find((r) => r.id === state.rate) || data.rates[0]).perRub;
+    const priceAt = (m, q, col) => { const row = m.rows.find((r) => r.q === q); const cell = row ? row.cells[set().columns.indexOf(col)] : null; return cell || null; };
+    // прежняя клетка остаётся, если она есть у новой модели; иначе первая с ценой — сначала среди колонок, видимых на телефоне
+    const pickCell = () => {
+      const m = model(), s = set();
+      if (state.cell && priceAt(m, state.cell.q, state.cell.col)) return;
+      state.cell = null;
+      const order = s.narrow.concat(s.columns.filter((c) => s.narrow.indexOf(c) === -1));
+      for (const col of order) { for (const row of m.rows) { if (row.cells[s.columns.indexOf(col)]) { state.cell = { q: row.q, col }; return; } } }
+    };
+    const fillModels = () => {
+      const groups = new Map();
+      set().models.forEach((m) => { if (!groups.has(m.provider)) groups.set(m.provider, []); groups.get(m.provider).push(m); });
+      modelSel.innerHTML = Array.from(groups).map(([p, list]) => '<optgroup label="' + esc(p) + '">' + list.map((m) => '<option value="' + esc(m.id) + '">' + esc(m.name) + (m.tag ? " · " + (m.tag === "нет в тарифах" ? m.tag : "с\u00a0" + esc(m.tag)) : "") + "</option>").join("") + "</optgroup>").join("");
+      modelSel.value = state.id;
+    };
+    const draw = () => {
+      const m = model(), s = set(), per = perRub();
+      const wide = (c) => (s.narrow.indexOf(c) === -1 ? " data-wide" : "");
+      tableBox.innerHTML = '<table class="rtable"><thead><tr><th scope="col"><span class="sr">Качество</span></th>' + s.columns.map((c) => '<th scope="col"' + wide(c) + ">" + colLabel(state.mod, c) + "</th>").join("") + "</tr></thead><tbody>" +
+        m.rows.map((r) => '<tr><th scope="row">' + esc(r.q) + "</th>" + r.cells.map((cell, i) => { const col = s.columns[i]; const on = state.cell && state.cell.q === r.q && state.cell.col === col;
+          return "<td" + wide(col) + ">" + (cell ? '<button type="button" class="rcell" aria-pressed="' + on + '" data-q="' + esc(r.q) + '" data-col="' + col + '"><b>' + fmt(cell[0]) + "</b><span>" + rub(cell[0], per) + "</span>" + (cell[1] ? "<i>" + esc(cell[1]) + "</i>" : "") + "</button>" : '<span class="rna">нет</span>') + "</td>"; }).join("") + "</tr>").join("") + "</tbody></table>";
+      if (!state.cell) { cmpBox.hidden = true; return; }
+      const rows = s.models.map((x) => ({ m: x, cell: priceAt(x, state.cell.q, state.cell.col) })).filter((x) => x.cell).sort((a, b) => a.cell[0] - b.cell[0] || a.m.name.localeCompare(b.m.name, "ru"));
+      let shown = rows;
+      if (!state.all && rows.length > 6) { shown = rows.slice(0, 6); if (!shown.some((x) => x.m.id === m.id)) { const mine = rows.find((x) => x.m.id === m.id); if (mine) shown = shown.slice(0, 5).concat(mine); } }
+      cmpTitle.textContent = colLabel(state.mod, state.cell.col) + " · " + state.cell.q + " — у " + (state.mod === "video" ? "видеомоделей" : "моделей для картинок");
+      cmpList.innerHTML = shown.map((x) => "<li" + (x.m.id === m.id ? ' aria-current="true"' : "") + "><span>" + esc(x.m.name) + "</span><b>" + fmt(x.cell[0]) + "</b><i>" + rub(x.cell[0], per) + "</i></li>").join("");
+      cmpAll.hidden = state.all || rows.length <= 6;
+      cmpBox.hidden = false;
+    };
+    const cheapest = (mod) => data[mod].models.slice().sort((a, b) => a.from - b.from)[0];
+    Array.prototype.forEach.call(ratesRoot.querySelectorAll("[data-mod]"), (b) => b.addEventListener("click", () => {
+      if (state.mod === b.dataset.mod) return;
+      state.mod = b.dataset.mod; state.id = (state.mod === "video" ? data.defaultModel : cheapest("image").id); state.cell = null; state.all = false;
+      Array.prototype.forEach.call(ratesRoot.querySelectorAll("[data-mod]"), (x) => x.setAttribute("aria-pressed", String(x === b)));
+      fillModels(); pickCell(); draw();
+    }));
+    modelSel.addEventListener("change", () => { state.id = modelSel.value; state.all = false; pickCell(); draw(); });
+    rateSel.addEventListener("change", () => { state.rate = rateSel.value; draw(); });
+    tableBox.addEventListener("click", (e) => { const b = e.target.closest("button.rcell"); if (!b) return; state.cell = { q: b.dataset.q, col: Number(b.dataset.col) }; state.all = false; draw(); const again = tableBox.querySelector('button.rcell[aria-pressed="true"]'); if (again) again.focus(); });
+    cmpAll.addEventListener("click", () => { state.all = true; draw(); });
+    fillModels(); pickCell(); draw();
   }
 
   /* ---------- «Скопировать» ---------- */
